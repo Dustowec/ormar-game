@@ -49,6 +49,13 @@ def show_status(player: dict, equipment_names: list | None = None, spell_names: 
     print(f"\n{player['name']} | уровень {player.get('level', 1)} | опыт: {player.get('xp', 0)}")
     print(f"HP {player['hp']}/{player['hp_max']} | MP {player['mp']}/{player['mp_max']} | кошель: {money(player.get('gold_copper', 0))}")
     print(f"Провизия: {player.get('provisions', 0)}")
+    bank_copper = player.get("bank_copper", 0)
+    if bank_copper:
+        print(f"Банк: {money(bank_copper)}")
+    loyalty = player.get("loyalty")
+    if loyalty:
+        loyalty_parts = [f"{name}: {val}" for name, val in loyalty.items()]
+        print(f"Лояльность: {', '.join(loyalty_parts)}")
     if time_state is not None:
         print(f"Время: {show_time(time_state)}")
     if equipment_names is not None:
@@ -136,3 +143,19 @@ def show_combatants(party: list, enemies: list, enemy_threats: list[str] | None 
             for e in enemies if e["hp"] > 0
         ) or "враги повержены"
     print(f"\nОтряд: {party_line}\nВраги: {enemies_line}")
+
+
+def show_victory(player: dict) -> None:
+    """Финальный экран победы: Бурт выкупил Вольное Баронство."""
+    print()
+    print("=" * 60)
+    print("            ПОБЕДА!")
+    print("=" * 60)
+    print()
+    print(f"Бурт выкупил земли, достал свои прогрессорские чертежи")
+    print("водяных мельниц и начал строить мирную жизнь в Ормаре.")
+    print()
+    print(f"Титул: Баронет | Вольное Баронство — в ваших руках.")
+    print(f"День: {player.get('xp', 0)} | Уровень: {player.get('level', 1)}")
+    print()
+    print("=" * 60)

@@ -19,7 +19,7 @@ if str(ROOT) not in sys.path:
 from core.loader import load_all
 from core.state import GameState
 from core.validator import validate_all
-from systems import combat, crafting, dice, dialogues, economy, events, movement, perception, spells, world_time, worldgen
+from systems import combat, crafting, dice, dialogues, economy, events, loyalty, movement, perception, spells, world_time, worldgen
 import ui
 
 SAVE_PATH = ROOT / "saves" / "slot1.json"
@@ -330,6 +330,7 @@ def cmd_help() -> None:
     print("  статус | осмотреться | карта | идти <id> | искать | сумка")
     print("  бой <enemy_id> | заклинания | ждать | изучить <id>")
     print("  говорить <npc_id> | торг | рецепты | варить <recipe_id> | использовать <item_id>")
+    print("  банк [положить <медь> | снять <медь> | баланс]")
     print("  сохранить | загрузить | помощь | выход")
 
 
@@ -439,6 +440,24 @@ def _apply_changes(state: GameState, changes: dict) -> None:
         inv[k] = max(0, inv.get(k, 0) - count)
         if inv[k] == 0:
             del inv[k]
+    # Лояльность соратников
+    loyalty_deltas = changes.get("loyalty_delta")
+    if loyalty_deltas:
+        player_loyalty = p.setdefault("loyalty", {})
+        threshold = _rules(state).get("loyalty_leave_threshold", -50)
+        for companion, delta in loyalty_deltas.items():
+            result = loyalty.update_loyalty(player_loyalty, companion, delta, threshold)
+            player_loyalty = result["loyalty"]
+            p["loyalty"] = player_loyalty
+            if result["left"]:
+                print(f"  {companion} уходит из отряда (LOY {result['companion']} <= {threshold})!")
+                party = state.data.get("party", [])
+                if companion in party:
+                    party.remove(companion)
+                    state.data["party"] = party
+            else:
+                sign = "+" if delta >= 0 else ""
+                print(f"  Лояльность {companion}: {sign}{delta} (теперь {player_loyalty.get(companion, 0)})")
 
 
 def cmd_talk(state: GameState, registry, npc_id: str) -> None:
@@ -543,6 +562,47 @@ def cmd_trade(state: GameState, registry) -> None:
             state.player["gold_copper"] = state.player.get("gold_copper", 0) + payout
             note = f" (комиссия: {ui.money(fee_total)})" if fee_total else ""
             print(f"Продано: {item['name']} x{count} за {ui.money(payout)}{note}")
+
+
+def cmd_bank(state: GameState, registry) -> None:
+    """Команда банк: положить <медь> | снять <медь> | баланс."""
+    try:
+        line = ui.ask("банк > ")
+    except (EOFError, KeyboardInterrupt):
+        print()
+        return
+    parts = line.split()
+    if not parts or parts[0] in ("выход", "q"):
+        return
+    action = parts[0]
+    rules = _rules(state)
+    fee_rate = rules.get("bank_fee_rate", 0.05)
+    min_fee = rules.get("bank_min_fee_copper", 50)
+
+    if action == "положить" and len(parts) > 1 and parts[1].isdigit():
+        amount = int(parts[1])
+        res = economy.calculate_bank_deposit(amount, fee_rate, min_fee)
+        if not res["ok"]:
+            print(res["reason"])
+            return
+        if state.player.get("gold_copper", 0) < amount:
+            print("Не хватает денег на кошельке.")
+            return
+        state.player["gold_copper"] -= amount
+        state.player["bank_copper"] = state.player.get("bank_copper", 0) + res["net_copper"]
+        print(f"Внесено: {ui.money(amount)}, комиссия: {ui.money(res['fee_copper'])}, на счету: {ui.money(state.player['bank_copper'])}")
+    elif action == "снять" and len(parts) > 1 and parts[1].isdigit():
+        amount = int(parts[1])
+        if state.player.get("bank_copper", 0) < amount:
+            print("Не хватает на банковском счёте.")
+            return
+        state.player["bank_copper"] -= amount
+        state.player["gold_copper"] = state.player.get("gold_copper", 0) + amount
+        print(f"Снято: {ui.money(amount)}, на кошельке: {ui.money(state.player['gold_copper'])}")
+    elif action == "баланс":
+        print(f"Кошелёк: {ui.money(state.player.get('gold_copper', 0))} | Банк: {ui.money(state.player.get('bank_copper', 0))}")
+    else:
+        print("Формат: банк [положить <медь> | снять <медь> | баланс]")
 
 
 def cmd_recipes(state: GameState, registry) -> None:
@@ -699,27 +759,8 @@ def cmd_inspect(state: GameState, registry, item_id: int) -> None:
 
 # ---------------- точка входа ----------------
 
-def main() -> None:
-    data_dir = ROOT / "data"
-    total, errors = validate_all(data_dir)
-    if errors:
-        print(f"❌ Ошибок в данных: {len(errors)}")
-        for e in errors[:10]:
-            print("  ", e)
-        return
-    print(f"✅ Данные валидны ({total} сущностей)")
-
-    registry = load_all(data_dir)
-    state = GameState.new(data_dir / "new_game.json")
-    _ensure_world(state, registry)
-
-    rng = random.Random()
-    if len(sys.argv) > 2 and sys.argv[1] == "--seed":
-        try:
-            rng = random.Random(int(sys.argv[2]))
-        except ValueError:
-            pass
-
+def _main_loop(state: GameState, registry, rng: random.Random) -> None:
+    """Основной игровой цикл."""
     print("\nОрмар. Без интерфейса.")
     cmd_help()
 
@@ -731,6 +772,22 @@ def main() -> None:
             return
         if not line:
             continue
+        # Проверка победы
+        if state.data.get("flags", {}).get("barony_bought"):
+            ui.show_victory(state.player)
+            while True:
+                print("[н] — начать заново | [пр] — продолжить свободную игру | [в] — выйти")
+                choice = ui.ask("выбор > ").lower()
+                if choice in ("н", "n", "новая"):
+                    fresh = GameState.new(ROOT / "data" / "new_game.json")
+                    _ensure_world(fresh, registry)
+                    _main_loop(fresh, registry, rng)
+                    return
+                if choice in ("пр", "continue", "дальше"):
+                    break
+                if choice in ("в", "q", "выход"):
+                    return
+
         parts = line.split()
         cmd, args = parts[0], parts[1:]
 
@@ -754,6 +811,8 @@ def main() -> None:
             cmd_inspect(state, registry, int(args[0]))
         elif cmd == "рецепты":
             cmd_recipes(state, registry)
+        elif cmd == "банк":
+            cmd_bank(state, registry)
         elif cmd == "искать":
             cmd_search(state, registry, rng)
         elif cmd == "торг":
@@ -786,6 +845,30 @@ def main() -> None:
                 print("Сохранений нет.")
         else:
             print("Неизвестная команда. Введите 'помощь'.")
+
+
+def main() -> None:
+    data_dir = ROOT / "data"
+    total, errors = validate_all(data_dir)
+    if errors:
+        print(f"❌ Ошибок в данных: {len(errors)}")
+        for e in errors[:10]:
+            print("  ", e)
+        return
+    print(f"✅ Данные валидны ({total} сущностей)")
+
+    registry = load_all(data_dir)
+    state = GameState.new(data_dir / "new_game.json")
+    _ensure_world(state, registry)
+
+    rng = random.Random()
+    if len(sys.argv) > 2 and sys.argv[1] == "--seed":
+        try:
+            rng = random.Random(int(sys.argv[2]))
+        except ValueError:
+            pass
+
+    _main_loop(state, registry, rng)
 
 
 if __name__ == "__main__":

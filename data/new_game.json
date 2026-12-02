@@ -24,7 +24,14 @@
     },
     "spells": [9001],
     "gold_copper": 30,
-    "provisions": 6
+    "bank_copper": 0,
+    "provisions": 6,
+    "loyalty": {
+      "\u0413\u0430\u0440\u0442": 20,
+      "\u041a\u0430\u0439\u043b\u0430": 10,
+      "\u041c\u0438\u0440\u0430": 0,
+      "\u041c\u0430\u0440\u043a": 15
+    }
   },
   "party": [
     "Бурт"
@@ -62,6 +69,9 @@
     "default_wits_dc": 12,
     "days_per_season": 30,
     "seasons_order": ["spring", "summer", "autumn", "winter"],
-    "winter_provisions_mult": 2
+    "winter_provisions_mult": 2,
+    "bank_fee_rate": 0.05,
+    "bank_min_fee_copper": 50,
+    "loyalty_leave_threshold": -50
   }
 }
