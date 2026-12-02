@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Сейвы игры (чтобы не заливать свои прохождения)
+saves/
+*.log
+
+# Настройки VS Code
+.vscode/
+
+# Разное
+.DS_Store
