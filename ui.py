@@ -4,6 +4,17 @@
 (name, price, hp, mp и текущее состояние игрока).
 """
 
+SEASON_NAMES = {
+    "spring": "Весна",
+    "summer": "Лето",
+    "autumn": "Осень",
+    "winter": "Зима",
+}
+PHASE_NAMES = {
+    "day": "День",
+    "night": "Ночь",
+}
+
 
 def say(msg: str) -> None:
     print(msg)
@@ -25,18 +36,33 @@ def money(copper: int) -> str:
     return " ".join(parts)
 
 
-def show_status(player: dict, equipment_names: list | None = None, spell_names: list | None = None) -> None:
+def show_time(time_state: dict) -> str:
+    """Форматирует строку времени: «День 42, Лето, День»."""
+    day = time_state.get("day", 1)
+    season = SEASON_NAMES.get(time_state.get("season", "summer"), time_state.get("season", "?"))
+    phase = PHASE_NAMES.get(time_state.get("phase", "day"), time_state.get("phase", "?"))
+    return f"День {day}, {season}, {phase}"
+
+
+def show_status(player: dict, equipment_names: list | None = None, spell_names: list | None = None,
+                time_state: dict | None = None) -> None:
     print(f"\n{player['name']} | уровень {player.get('level', 1)} | опыт: {player.get('xp', 0)}")
     print(f"HP {player['hp']}/{player['hp_max']} | MP {player['mp']}/{player['mp_max']} | кошель: {money(player.get('gold_copper', 0))}")
     print(f"Провизия: {player.get('provisions', 0)}")
+    if time_state is not None:
+        print(f"Время: {show_time(time_state)}")
     if equipment_names is not None:
         print("Снаряжение:", ", ".join(equipment_names) if equipment_names else "—")
     if spell_names is not None:
         print("Заклинания:", ", ".join(spell_names) if spell_names else "—")
 
 
-def show_location(name: str, visible: str, exits: list[int], npcs_here: list[tuple[int, str]]) -> None:
-    print(f"\n=== {name} ===")
+def show_location(name: str, visible: str, exits: list[int], npcs_here: list[tuple[int, str]],
+                  time_state: dict | None = None) -> None:
+    header = f"\n=== {name} ==="
+    if time_state is not None:
+        header += f" — {show_time(time_state)}"
+    print(header)
     print(visible)
     if npcs_here:
         print("Здесь:", ", ".join(f"{n} (говорить {i})" for i, n in npcs_here))

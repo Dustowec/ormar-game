@@ -1,0 +1,12 @@
+{
+  "id": 9010,
+  "name": "Вспышка дня",
+  "school": "light",
+  "tier": 1,
+  "cost": {"mp": 10},
+  "damage": 15,
+  "target_type": "single",
+  "restrictions": ["!night"],
+  "visible": "Ослепительная вспышка солнечного света. В темноте не действует.",
+  "hidden": {}
+}

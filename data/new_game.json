@@ -58,6 +58,9 @@
     "herb_wits_bonus": 0.03,
     "kayla_herb_bonus": 0.2,
     "perceive_base": 0.1,
-    "perceive_wits_bonus": 0.05
+    "perceive_wits_bonus": 0.05,
+    "days_per_season": 30,
+    "seasons_order": ["spring", "summer", "autumn", "winter"],
+    "winter_provisions_mult": 2
   }
 }

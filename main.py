@@ -19,7 +19,7 @@ if str(ROOT) not in sys.path:
 from core.loader import load_all
 from core.state import GameState
 from core.validator import validate_all
-from systems import combat, crafting, dice, dialogues, economy, events, movement, perception, spells, worldgen
+from systems import combat, crafting, dice, dialogues, economy, events, movement, perception, spells, world_time, worldgen
 import ui
 
 SAVE_PATH = ROOT / "saves" / "slot1.json"
@@ -33,7 +33,8 @@ def _rules(state: GameState) -> dict:
 
 def _env_tags(state: GameState, registry) -> list:
     loc = registry.get(state.location_id)
-    return list(loc.get("environment_tags", []))
+    base = list(loc.get("environment_tags", []))
+    return world_time.effective_environment_tags(base, state.data["time"])
 
 
 def _equipment_names(state: GameState, registry) -> list:
@@ -320,7 +321,7 @@ def _after_combat(state: GameState, registry, outcome: dict):
 def cmd_help() -> None:
     print("Команды:")
     print("  статус | осмотреться | карта | идти <id> | искать | сумка")
-    print("  бой <enemy_id> | заклинания")
+    print("  бой <enemy_id> | заклинания | ждать")
     print("  говорить <npc_id> | торг | рецепты | варить <recipe_id> | использовать <item_id>")
     print("  сохранить | загрузить | помощь | выход")
 
@@ -328,13 +329,13 @@ def cmd_help() -> None:
 def cmd_status(state: GameState, registry) -> None:
     equip = _equipment_names(state, registry)
     known = [registry.by_id[s]["name"] for s in state.player.get("spells", []) if s in registry.by_id]
-    ui.show_status(state.player, equip, known)
+    ui.show_status(state.player, equip, known, state.data.get("time"))
 
 
 def cmd_look(state: GameState, registry, rng: random.Random) -> None:
     loc = registry.get(state.location_id)
     npcs = [(n["id"], n["name"]) for n in registry.of_type("npc").values() if n["location_id"] == loc["id"]]
-    ui.show_location(loc["name"], loc["visible"], loc["connections"], npcs)
+    ui.show_location(loc["name"], loc["visible"], loc["connections"], npcs, state.data.get("time"))
     _maybe_hint(state, loc, rng)
 
 
@@ -377,11 +378,14 @@ def cmd_go(state: GameState, registry, rng: random.Random, to_id: int):
     per_day = max(0, int(rules.get("provisions_per_day", 1)))
     days = max(1, math.ceil(res["days"]))  # 2.5 дня пути — это 3 дня и 3 ночи
     need = max(1, days * per_day)
+    # Зимний множитель провизии
+    if state.data["time"].get("season") == "winter":
+        need *= int(rules.get("winter_provisions_mult", 2))
     if state.player.get("provisions", 0) < need:
         print(f"Не хватает провизии: нужно {need}, есть {state.player.get('provisions', 0)}.")
         return None
     state.data["current_location"] = to_id
-    state.data["time"]["day"] += days
+    state.data["time"] = world_time.advance_time(state.data["time"], days, rules)
     state.player["provisions"] -= need
     print(f"Вы в пути {res['days']:.1f} дн. и прибываете на место (съедено провизии: {need}).")
     loc = registry.get(to_id)
@@ -619,6 +623,43 @@ def cmd_spells_list(state: GameState, registry) -> None:
     ui.show_spells(rows)
 
 
+def cmd_wait(state: GameState, registry) -> None:
+    """Отдых: прокручивает время на полдня (смена фазы).
+    Восстанавливает HP/MP при наличии провизии."""
+    time_state = state.data["time"]
+    phase = time_state.get("phase", "day")
+    rules = _rules(state)
+
+    new_time = world_time.advance_time(time_state, 0.5, rules)
+    crossed_midnight = new_time["day"] > time_state.get("day", 1)
+
+    # Расход провизии при переходе через полночь
+    if crossed_midnight:
+        per_day = max(0, int(rules.get("provisions_per_day", 1)))
+        need = max(1, per_day)
+        if time_state.get("season") == "winter":
+            need *= int(rules.get("winter_provisions_mult", 2))
+        if state.player.get("provisions", 0) < need:
+            print("Не хватает провизии, чтобы переждать ночь.")
+            return None
+        state.player["provisions"] -= need
+        print(f"Ночь прошла. Провизия: {state.player['provisions']}.")
+    else:
+        print("Ждёте до вечера…")
+
+    state.data["time"] = new_time
+
+    # Восстановление HP/MP при наличии провизии
+    if state.player.get("provisions", 0) > 0:
+        p = state.player
+        p["hp"] = min(p["hp_max"], p["hp"] + 5)
+        p["mp"] = min(p["mp_max"], p["mp"] + 3)
+        print(f"  Отдохнули: HP {p['hp']}/{p['hp_max']}, MP {p['mp']}/{p['mp_max']}")
+    else:
+        print("Провизия на исходе — отдых минимален.")
+    return None
+
+
 # ---------------- точка входа ----------------
 
 def main() -> None:
@@ -670,6 +711,8 @@ def main() -> None:
             cmd_inventory(state, registry)
         elif cmd == "заклинания":
             cmd_spells_list(state, registry)
+        elif cmd == "ждать":
+            cmd_wait(state, registry)
         elif cmd == "рецепты":
             cmd_recipes(state, registry)
         elif cmd == "искать":

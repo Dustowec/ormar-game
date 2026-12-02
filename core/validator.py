@@ -56,7 +56,7 @@ if __name__ == "__main__":
     root = Path(__file__).resolve().parent.parent / "data"
     total, errs = validate_all(root)
     if errs:
-        print(f"❌ Найдено {len(errs)} ошибок:")
+        print(f"[ERROR] Найдено {len(errs)} ошибок:")
         for e in errs: print(" ", e)
         raise SystemExit(1)
-    print(f"✅ OK, {total} сущностей валидны")
+    print(f"[OK] OK, {total} сущностей валидны")
