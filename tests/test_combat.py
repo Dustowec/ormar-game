@@ -103,3 +103,29 @@ def test_enemy_cast_through_spell_effects():
         [hero()], [rat()], {"5001": {"type": "cast", "target": 1}},
         ctx(spell_effects={"5001": effect}))
     assert res["party"][0]["hp"] == 8  # 20 - 12, броня не помогла
+
+
+def test_life_drain_heals_caster():
+    # «Вытягивание жизни»: цель получает урон, кастер лечится (Магия Крови)
+    hurt = hero()
+    hurt["hp"] = 6
+    effect = {"targets": [5001], "damage": [10], "heal": [], "self_heal": 5,
+              "cost_hp": 3, "cost_mp": 0, "log": []}
+    res = combat.run_round(
+        [hurt], [rat()], {"1": {"type": "cast", "target": 5001}},
+        ctx(spell_effects={"1": effect}))
+    assert res["enemies"][0]["hp"] == 0
+    assert res["victory"] is True
+    # 6 - 3 (цена крови) + 5 (вытянутая жизнь) = 8
+    assert res["party"][0]["hp"] == 8
+
+
+def test_self_heal_capped_by_hp_max():
+    hurt = hero()
+    hurt["hp"] = 18
+    effect = {"targets": [5001], "damage": [10], "heal": [], "self_heal": 9,
+              "cost_hp": 0, "cost_mp": 0, "log": []}
+    res = combat.run_round(
+        [hurt], [rat()], {"1": {"type": "cast", "target": 5001}},
+        ctx(spell_effects={"1": effect}))
+    assert res["party"][0]["hp"] == 20  # не выше hp_max

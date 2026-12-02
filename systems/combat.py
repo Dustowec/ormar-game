@@ -63,6 +63,13 @@ def _apply_spell_effect(actor: dict, effect: dict, party: list, enemies: list, l
             continue
         target["hp"] = min(target["hp_max"], target["hp"] + heal)
         log.append(f"{target['name']} восстанавливает {heal} HP (осталось: {target['hp']}/{target['hp_max']}).")
+    # «Вытягивание жизни»: кастер лечится за счёт урона цели (Магия Крови, фазы 7+)
+    self_heal = int(effect.get("self_heal", 0))
+    if self_heal > 0:
+        healed = min(actor["hp_max"], actor["hp"] + self_heal) - actor["hp"]
+        if healed > 0:
+            actor["hp"] += healed
+            log.append(f"{actor['name']} впитывает чужие жизненные соки: +{healed} HP (осталось: {actor['hp']}/{actor['hp_max']}).")
 
 
 def run_round(party: list, enemies: list, actions: dict, context: dict) -> dict:

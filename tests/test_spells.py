@@ -75,4 +75,24 @@ def test_resolve_returns_costs_and_damage():
     assert res["cost_mp"] == 5 and res["cost_hp"] == 0
     assert res["damage"] == [15]
     assert res["heal"] == [0]
+    assert res["self_heal"] == 0  # обычное заклинание не лечит кастера
     assert any("творит" in line for line in res["log"])
+
+
+def life_drain():
+    return {"id": 9021, "name": "Вытягивание жизни", "cost": {"hp": 3},
+            "damage": 10, "self_heal": 5, "restrictions": ["target:has_blood"]}
+
+
+def test_life_drain_resolve_returns_self_heal():
+    res = spells.resolve(life_drain(), caster(hp=10), [rat()], ctx())
+    assert res["cost_hp"] == 3
+    assert res["damage"] == [10]
+    assert res["heal"] == [0]  # лечит кастера, а не цель
+    assert res["self_heal"] == 5
+
+
+def test_life_drain_needs_target_blood():
+    # Магия Крови бесполезна против тех, у кого нет крови (диздок §6)
+    assert spells.can_cast(life_drain(), caster(hp=10), rat(), ctx())["ok"] is True
+    assert spells.can_cast(life_drain(), caster(hp=10), ghost(), ctx())["ok"] is False

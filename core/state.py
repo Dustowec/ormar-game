@@ -15,4 +15,13 @@ class GameState:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(self.data, ensure_ascii=False, indent=2), encoding="utf-8")
     @classmethod
-    def load(cls, path: Path) -> "GameState": return cls(json.loads(path.read_text(encoding="utf-8")))
+    def load(cls, path: Path) -> "GameState":
+        data = json.loads(path.read_text(encoding="utf-8"))
+        # JSON перевозит int-ключи dicts в строки; возвращаем ключам узлов карты
+        # int, чтобы edges "from"/"to" снова находили узлы (фикс KeyError в карте)
+        nodes = (data.get("world_map") or {}).get("nodes")
+        if isinstance(nodes, dict):
+            data["world_map"]["nodes"] = {
+                (int(k) if str(k).isdigit() else k): v for k, v in nodes.items()
+            }
+        return cls(data)

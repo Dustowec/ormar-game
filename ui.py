@@ -44,14 +44,22 @@ def show_location(name: str, visible: str, exits: list[int], npcs_here: list[tup
         print("Выходы (идти <id>):", ", ".join(str(e) for e in exits))
 
 
+def _node_name(nodes: dict, node_id) -> str:
+    """Имя узла по int- или str-ключу: после json.load ключи dicts становятся строками."""
+    node = nodes.get(node_id)
+    if node is None:
+        node = nodes.get(str(node_id))
+    return (node or {}).get("name", "?")
+
+
 def show_map(world_map: dict) -> None:
     print("\n=== Карта мира ===")
     nodes, edges = world_map.get("nodes", {}), world_map.get("edges", [])
     if not edges:
         print("  (карта пуста)")
     for edge in edges:
-        n1 = nodes[edge["from"]]["name"]
-        n2 = nodes[edge["to"]]["name"]
+        n1 = _node_name(nodes, edge["from"])
+        n2 = _node_name(nodes, edge["to"])
         print(f"  {n1} <-> {n2} ({edge['km']:.1f} км)")
 
 

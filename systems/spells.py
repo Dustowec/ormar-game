@@ -47,6 +47,8 @@ def resolve(spell: dict, caster: dict, targets: list, context: dict) -> dict:
     """Считает эффект по формуле школы. Урон магией игнорирует броню.
 
     Возвращает затраты кастера и параллельные списки урона/лечения по целям.
+    Поле self_heal (Заклинания «Вытягивания жизни», Магия Крови) лечит КАСТЕРА,
+    а не цель — combat применяет его к самому колдующему.
     """
     cost = spell.get("cost", {})
     log = [f"{caster['name']} творит «{spell['name']}»!"]
@@ -57,5 +59,6 @@ def resolve(spell: dict, caster: dict, targets: list, context: dict) -> dict:
         "cost_mp": int(cost.get("mp", 0)),
         "damage": damage,
         "heal": heal,
+        "self_heal": int(spell.get("self_heal", 0)),
         "log": log,
     }

@@ -7,6 +7,7 @@
          python main.py --seed 42  — детерминированная партия (для тестов)
 """
 from __future__ import annotations
+import math
 import random
 import sys
 from pathlib import Path
@@ -18,7 +19,7 @@ if str(ROOT) not in sys.path:
 from core.loader import load_all
 from core.state import GameState
 from core.validator import validate_all
-from systems import combat, crafting, dice, dialogues, economy, events, movement, spells, worldgen
+from systems import combat, crafting, dice, dialogues, economy, events, movement, perception, spells, worldgen
 import ui
 
 SAVE_PATH = ROOT / "saves" / "slot1.json"
@@ -64,12 +65,14 @@ def _player_armor(state: GameState, registry) -> int:
 def _make_party(state: GameState, registry) -> list:
     p = state.player
     return [{
-        "id": 1, "name": p["name"], "hp": p["hp"], "hp_max": p["hp_max"],
+        "id": int(p.get("id", 1)), "name": p["name"], "hp": p["hp"], "hp_max": p["hp_max"],
         "mp": p["mp"], "mp_max": p["mp_max"], "stats": dict(p["stats"]),
         "armor": _player_armor(state, registry),
         "weapon": _player_weapon(state, registry),
         "spells": list(p.get("spells", [])),
-        "tags": ["has_blood", "grounded"],
+        # базовые теги бойца (has_blood/grounded) — из new_game.json (инвариант №7);
+        # значение в коде — только страховка для старых сейвов без поля tags
+        "tags": list(p.get("tags") or ["has_blood", "grounded"]),
     }]
 
 
@@ -83,8 +86,10 @@ def _make_enemy(tpl: dict) -> dict:
 
 
 def _sync_player(state: GameState, fighter: dict) -> None:
-    state.player["hp"] = max(1, fighter["hp"])
-    state.player["mp"] = fighter["mp"]
+    """Переносит HP/MP из боевой копии в игрока без «воскрешений»:
+    0 HP — это смерть (диздок, закон токсичности и Магии Крови)."""
+    state.player["hp"] = max(0, fighter["hp"])
+    state.player["mp"] = max(0, fighter["mp"])
 
 
 def _collect_loot(enemies: list, registry, rng: random.Random) -> tuple:
@@ -100,6 +105,19 @@ def _collect_loot(enemies: list, registry, rng: random.Random) -> tuple:
                 if count > 0:
                     loot.append((entry["item_id"], count))
     return loot, xp
+
+
+def _maybe_hint(state: GameState, entity: dict, rng: random.Random) -> None:
+    """Двухслойная система (диздок §2): при удачной проверке WITS игрок
+    замечает скрытую деталь — hidden.hint из JSON. Одна сущность — один раз."""
+    revealed = state.data.setdefault("revealed", {})
+    key = str(entity["id"])
+    if revealed.get(key):
+        return
+    res = perception.perceive(entity, state.player["stats"].get("WITS", 0), _rules(state), rng)
+    if res["revealed"]:
+        revealed[key] = True
+        print(f"  (Смекалка подсказывает: {res['hint']})")
 
 
 def _ensure_world(state: GameState, registry) -> None:
@@ -137,6 +155,7 @@ def _prepare_cast(state: GameState, registry, caster: dict, enemies: list, spell
     res = spells.resolve(spell, caster, [target], ctx)
     effect = {
         "targets": [target_id], "damage": res["damage"], "heal": res["heal"],
+        "self_heal": res.get("self_heal", 0),
         "cost_hp": res["cost_hp"], "cost_mp": res["cost_mp"], "log": res["log"],
     }
     return {"action": {"type": "cast", "target": target_id}, "effect": effect}
@@ -160,6 +179,7 @@ def _prepare_enemy_cast(state: GameState, registry, enemy: dict, party: list, us
                 "action": {"type": "cast", "target": target["id"]},
                 "effect": {
                     "targets": [target["id"]], "damage": res["damage"], "heal": res["heal"],
+                    "self_heal": res.get("self_heal", 0),
                     "cost_hp": res["cost_hp"], "cost_mp": res["cost_mp"], "log": res["log"],
                 },
             }
@@ -178,6 +198,8 @@ def combat_loop(state: GameState, registry, enemy_tpls: list, rng: random.Random
     print(f"\n=== Бой: {', '.join(e['name'] for e in enemies)}! ===")
     for e in enemies:
         print(e.get("visible", ""))
+    for tpl in enemy_tpls:  # «раскрывается в бою при высокой Смекалке» (диздок, бестиарий)
+        _maybe_hint(state, tpl, rng)
 
     while True:
         try:
@@ -241,6 +263,10 @@ def combat_loop(state: GameState, registry, enemy_tpls: list, rng: random.Random
 
         if res["finished"]:
             _sync_player(state, party[0])
+            if state.player["hp"] <= 0:
+                # Бурт пал в тот же раунд, что и враг (ответный удар, цена Магии
+                # Крови) — победа при мёртвом герое не засчитывается
+                return {"result": "defeat"}
             if res["fled"]:
                 print("Вы отступили.")
                 return {"result": "fled"}
@@ -251,8 +277,8 @@ def combat_loop(state: GameState, registry, enemy_tpls: list, rng: random.Random
             return {"result": "defeat"}
 
 
-def _game_over(state: GameState, registry) -> GameState:
-    print("\n=== Вы пали в бою. Тьма. ===")
+def _game_over(state: GameState, registry, reason: str = "Вы пали в бою. Тьма.") -> GameState:
+    print(f"\n=== {reason} ===")
     print("[н] — начать заново | [з] — загрузить сохранение | [в] — выйти из игры")
     while True:
         choice = ui.ask("выбор > ").lower()
@@ -305,10 +331,11 @@ def cmd_status(state: GameState, registry) -> None:
     ui.show_status(state.player, equip, known)
 
 
-def cmd_look(state: GameState, registry) -> None:
+def cmd_look(state: GameState, registry, rng: random.Random) -> None:
     loc = registry.get(state.location_id)
     npcs = [(n["id"], n["name"]) for n in registry.of_type("npc").values() if n["location_id"] == loc["id"]]
     ui.show_location(loc["name"], loc["visible"], loc["connections"], npcs)
+    _maybe_hint(state, loc, rng)
 
 
 def cmd_inventory(state: GameState, registry) -> None:
@@ -346,13 +373,17 @@ def cmd_go(state: GameState, registry, rng: random.Random, to_id: int):
     if not res["ok"]:
         print("Нельзя:", res["reason"])
         return None
-    if state.player.get("provisions", 0) < 1:
-        print("Нужна провизия! В пути нечего есть.")
+    rules = _rules(state)
+    per_day = max(0, int(rules.get("provisions_per_day", 1)))
+    days = max(1, math.ceil(res["days"]))  # 2.5 дня пути — это 3 дня и 3 ночи
+    need = max(1, days * per_day)
+    if state.player.get("provisions", 0) < need:
+        print(f"Не хватает провизии: нужно {need}, есть {state.player.get('provisions', 0)}.")
         return None
     state.data["current_location"] = to_id
-    state.data["time"]["day"] += int(res["days"]) or 1
-    state.player["provisions"] -= 1
-    print(f"Вы в пути {res['days']:.1f} дн. и прибываете на место.")
+    state.data["time"]["day"] += days
+    state.player["provisions"] -= need
+    print(f"Вы в пути {res['days']:.1f} дн. и прибываете на место (съедено провизии: {need}).")
     loc = registry.get(to_id)
     event = events.roll_event(loc, state.player, state.data["time"], rng.randint(0, 2**31 - 1))
     if event and event.get("type") == "ambush":
@@ -540,23 +571,23 @@ def cmd_craft(state: GameState, registry, recipe_id: int) -> None:
     print(f"  Готово: {registry.by_id[int(recipe['output_id'])]['name']}")
 
 
-def cmd_use(state: GameState, registry, item_id: int) -> None:
+def cmd_use(state: GameState, registry, item_id: int):
     inv = state.player.get("inventory", {})
     if str(item_id) not in inv:
         print("Этого нет в сумке.")
-        return
+        return None
     item = registry.by_id.get(item_id)
     if not item or "effects" not in item:
         print("Это не годится ни в пищу, ни в питьё.")
-        return
+        return None
     if item.get("kind") == "bottle":
         print("Пустая склянка. Нечего пить.")
-        return
+        return None
     p = state.player
     print(item.get("visible", ""))
     for key, value in item["effects"].items():
         if key == "hp":
-            p["hp"] = max(1, min(p["hp_max"], p["hp"] + value))
+            p["hp"] = max(0, min(p["hp_max"], p["hp"] + value))
             print(f"  HP: {p['hp']}/{p['hp_max']}")
         elif key == "mp":
             p["mp"] = max(0, min(p["mp_max"], p["mp"] + value))
@@ -566,12 +597,16 @@ def cmd_use(state: GameState, registry, item_id: int) -> None:
             print(f"  Провизия: {p['provisions']}")
     toxicity = item.get("toxicity", 0)
     if toxicity:
-        p["hp"] = max(1, p["hp"] - toxicity)
+        p["hp"] = max(0, p["hp"] - toxicity)  # без пола в 1 HP: смерть есть смерть
         print(f"  Мутит... ({toxicity} HP)")
     key = str(item_id)
     inv[key] -= 1
     if inv[key] <= 0:
         del inv[key]
+    if p["hp"] <= 0:
+        # диздок §6.1: «зелье ужасного качества — смертельный яд»
+        return _game_over(state, registry, reason="Зелье оказалось смертельным ядом. Тьма.")
+    return None
 
 
 def cmd_spells_list(state: GameState, registry) -> None:
@@ -628,7 +663,7 @@ def main() -> None:
         elif cmd == "статус":
             cmd_status(state, registry)
         elif cmd == "осмотреться":
-            cmd_look(state, registry)
+            cmd_look(state, registry, rng)
         elif cmd == "карта":
             ui.show_map(state.data["world_map"])
         elif cmd == "сумка":
@@ -654,7 +689,9 @@ def main() -> None:
         elif cmd == "варить" and args and args[0].isdigit():
             cmd_craft(state, registry, int(args[0]))
         elif cmd == "использовать" and args and args[0].isdigit():
-            cmd_use(state, registry, int(args[0]))
+            new_state = cmd_use(state, registry, int(args[0]))
+            if new_state:
+                state = new_state
         elif cmd == "сохранить":
             state.save(SAVE_PATH)
             print("Сохранено:", SAVE_PATH)
