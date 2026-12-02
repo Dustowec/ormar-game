@@ -1,0 +1,12 @@
+{
+  "id": 1025,
+  "name": "Крушитель чудовищ",
+  "weapon_type": "mace",
+  "slot": "two_handed",
+  "damage": [25, 35],
+  "durability": 180,
+  "price_copper": 2000,
+  "visible": "Молот, от которого веет древней силой. Головка его — не просто железо, а отлитый из тёмной стали монолит, покрытый рунами разрушения. Когда им бьют, воздух вокруг дрожит.",
+  "hidden": {"monster_damage_bonus": 7, "undead_damage_bonus": 5, "armor_penetration": 15, "stone_skin_breaker": true, "note": "магический молот, выкованный для крушения чешуи чудовищ"},
+  "tags": ["magical"]
+}
