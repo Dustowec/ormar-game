@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "player": {
+    "name": "Бурт",
+    "level": 1,
+    "xp": 0,
+    "stats": {
+      "STR": 8,
+      "AGI": 6,
+      "CON": 7,
+      "WITS": 6
+    },
+    "hp": 100,
+    "hp_max": 100,
+    "mp": 20,
+    "mp_max": 20,
+    "inventory": [],
+    "equipment": {},
+    "gold_copper": 0
+  },
+  "party": [
+    "Бурт"
+  ],
+  "current_location": 7001,
+  "world_map": {
+    "nodes": {},
+    "edges": []
+  },
+  "time": {
+    "day": 1,
+    "season": "summer",
+    "phase": "day"
+  },
+  "flags": {}
+}

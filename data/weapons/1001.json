@@ -1,0 +1,20 @@
+{
+  "id": 1001,
+  "name": "Ржавый меч",
+  "weapon_type": "sword",
+  "slot": "main_hand",
+  "damage": [
+    4,
+    6
+  ],
+  "durability": 20,
+  "price_copper": 15,
+  "tags": [
+    "sword"
+  ],
+  "visible": "Ржавый меч с зазубринами; рукоять обмотана кожей на честном слове.",
+  "hidden": {
+    "durability_drain_multiplier": 2.0,
+    "infection_chance": 0.1
+  }
+}

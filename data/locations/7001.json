@@ -1,0 +1,17 @@
+{
+  "id": 7001,
+  "name": "Пещера у ледяного ручья",
+  "kind": "start",
+  "environment_tags": [
+    "damp",
+    "underground"
+  ],
+  "connections": [
+    7002
+  ],
+  "visible": "Своды пещеры сочатся ледяной водой. Где-то капает. Пахнет сыростью и мокрым камнем.",
+  "hidden": {
+    "ambient_light": 0.1,
+    "noise_level": 5
+  }
+}
