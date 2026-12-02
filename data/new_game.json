@@ -16,7 +16,8 @@
     "mp_max": 20,
     "inventory": [],
     "equipment": {},
-    "gold_copper": 0
+    "gold_copper": 0,
+    "provisions": 5
   },
   "party": [
     "Бурт"

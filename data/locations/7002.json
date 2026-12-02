@@ -1,0 +1,17 @@
+{
+  "id": 7002,
+  "name": "Лесная поляна",
+  "kind": "forest",
+  "environment_tags": [
+    "forest",
+    "clearing"
+  ],
+  "connections": [
+    7001
+  ],
+  "visible": "Солнечная поляна посреди густого леса. Трава высокая, пахнет хвоей и цветами.",
+  "hidden": {
+    "ambient_light": 0.9,
+    "noise_level": 2
+  }
+}

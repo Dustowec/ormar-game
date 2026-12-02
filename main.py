@@ -5,16 +5,17 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT.parent))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from core.loader import load_all
 from core.state import GameState
 from core.validator import validate_all
-from systems import combat, movement
+from systems import combat, movement, worldgen
 import ui
 
 def cmd_help() -> None:
-    print("Команды: статус | осмотреться | идти <id> | бой <enemy_id> | сохранить | загрузить | помощь | выход")
+    print("Команды: статус | осмотреться | карта | идти <id> | бой <enemy_id> | сохранить | загрузить | помощь | выход")
 
 def main() -> None:
     data_dir = ROOT / "data"
@@ -28,6 +29,9 @@ def main() -> None:
     registry = load_all(data_dir)
     state = GameState.new(data_dir / "new_game.json")
     rng = random.Random()
+    
+    locations = list(registry.of_type("location").values())
+    state.data["world_map"] = worldgen.generate_world(locations, seed=42)
 
     print("\nОрмар. Без интерфейса.")
     cmd_help()
@@ -47,14 +51,27 @@ def main() -> None:
         elif cmd == "осмотреться":
             loc = registry.get(state.location_id)
             ui.show_location(loc["visible"], loc["name"], loc["connections"])
+        elif cmd == "карта":
+            wm = state.data["world_map"]
+            print("\n=== Карта мира ===")
+            for edge in wm["edges"]:
+                n1 = wm["nodes"][edge["from"]]["name"]
+                n2 = wm["nodes"][edge["to"]]["name"]
+                print(f"  {n1} <-> {n2} ({edge['km']:.1f} км)")
         elif cmd == "идти" and args:
             to_id = int(args[0])
             res = movement.can_move(state.data["world_map"], state.location_id, to_id)
-            if not res["ok"]: print("Нельзя:", res["reason"])
+            if not res["ok"]:
+                print("Нельзя:", res["reason"])
             else:
-                state.data["current_location"] = to_id
-                state.data["time"]["day"] += int(res["days"]) or 1
-                print(f"Вы идёте {res['days']:.1f} дн. и прибываете.")
+                provisions = state.player.get("provisions", 0)
+                if provisions < 1:
+                    print("Нужна провизия! У вас нет еды в пути.")
+                else:
+                    state.data["current_location"] = to_id
+                    state.data["time"]["day"] += int(res["days"]) or 1
+                    state.player["provisions"] = provisions - 1
+                    print(f"Вы идёте {res['days']:.2f} дн. и прибываете.")
         elif cmd == "бой" and args:
             enemy_tpl = registry.get(int(args[0]))
             enemy = dict(enemy_tpl)
@@ -82,6 +99,8 @@ def main() -> None:
             path = ROOT / "saves" / "slot1.json"
             if path.exists():
                 state = GameState.load(path)
+                locations = list(registry.of_type("location").values())
+                state.data["world_map"] = worldgen.generate_world(locations, seed=42)
                 print("Загружено.")
             else: print("Сохранений нет.")
         else: print("Неизвестная команда. Введите 'помощь'.")
