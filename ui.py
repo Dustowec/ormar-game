@@ -45,7 +45,7 @@ def show_time(time_state: dict) -> str:
 
 
 def show_status(player: dict, equipment_names: list | None = None, spell_names: list | None = None,
-                time_state: dict | None = None) -> None:
+                time_state: dict | None = None, set_name: str | None = None) -> None:
     print(f"\n{player['name']} | уровень {player.get('level', 1)} | опыт: {player.get('xp', 0)}")
     print(f"HP {player['hp']}/{player['hp_max']} | MP {player['mp']}/{player['mp_max']} | кошель: {money(player.get('gold_copper', 0))}")
     print(f"Провизия: {player.get('provisions', 0)}")
@@ -62,6 +62,8 @@ def show_status(player: dict, equipment_names: list | None = None, spell_names: 
         print("Снаряжение:", ", ".join(equipment_names) if equipment_names else "—")
     if spell_names is not None:
         print("Заклинания:", ", ".join(spell_names) if spell_names else "—")
+    if set_name:
+        print(f"*** Активный сет 5/5: {set_name} ***")
 
 
 def show_location(name: str, visible: str, exits: list[int], npcs_here: list[tuple[int, str]],

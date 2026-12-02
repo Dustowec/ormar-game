@@ -1,0 +1,14 @@
+{
+  "id": 2004,
+  "name": "Кованый щит",
+  "set_id": "shield",
+  "slot": "offhand",
+  "armor": 5,
+  "price_copper": 30000,
+  "visible": "Полностью кованый щит с насечками и кожаной подкладкой. На обухе — заклёпки, на руке — кожаный ремень с пряжкой.",
+  "hidden": {
+    "agi_penalty": -3,
+    "req_str": 8,
+    "blocks_crossbow": true
+  }
+}

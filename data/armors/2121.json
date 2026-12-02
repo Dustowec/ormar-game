@@ -1,0 +1,18 @@
+{
+  "id": 2121,
+  "name": "Клёпаная кожаная броня",
+  "set_id": "leather_t3",
+  "slot": "chest",
+  "armor": 3,
+  "price_copper": 10500,
+  "visible": "Плотная кожа, прошитая медными клёпками по швам. При движении клёпки звенят — но за этим звуком не видно раны.",
+  "hidden": {
+    "set_bonus": {
+      "name": "Увёртливость",
+      "agi_bonus": 2,
+      "dodge_bonus": true,
+      "description": "+2 AGI, уклонение"
+    },
+    "set_pieces": 5
+  }
+}

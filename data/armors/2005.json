@@ -1,0 +1,15 @@
+{
+  "id": 2005,
+  "name": "Щит охотника на монстров",
+  "set_id": "shield",
+  "slot": "offhand",
+  "armor": 7,
+  "price_copper": 120000,
+  "visible": "Щит, выложенный рунами и серебряными нитями. На лицевой стороне — символ охоты, на тыльной — кожаная набойка для руки.",
+  "tags": ["magical"],
+  "hidden": {
+    "agi_penalty": -2,
+    "blocks_crossbow": true,
+    "magic_resist": 0.25
+  }
+}

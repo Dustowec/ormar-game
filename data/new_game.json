@@ -21,8 +21,8 @@
     },
     "equipment": {
       "main_hand": 1001,
-      "offhand": 2010,
-      "chest": 2001
+      "offhand": 2001,
+      "chest": 2101
     },
     "spells": [9001],
     "gold_copper": 30,

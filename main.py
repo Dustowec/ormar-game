@@ -60,20 +60,57 @@ def _player_armor(state: GameState, registry) -> int:
         item = registry.by_id.get(item_id)
         if item and "armor" in item:
             total += item["armor"]
+    # Добавляем бонус от активного сета 5/5
+    set_info = _check_set_bonus(state, registry)
+    if set_info:
+        total += set_info["bonus"].get("armor_bonus", 0)
     return total
+
+
+def _check_set_bonus(state: GameState, registry) -> dict | None:
+    """Проверяет, собран ли комплект 5/5. Возвращает set_bonus или None."""
+    equipment = state.player.get("equipment") or {}
+    # Собираем set_id всех экипированных предметов
+    set_ids: dict[str, list] = {}
+    for slot, item_id in equipment.items():
+        item = registry.by_id.get(item_id)
+        if item and "set_id" in item:
+            sid = item["set_id"]
+            if sid not in set_ids:
+                set_ids[sid] = []
+            set_ids[sid].append(item)
+    # Проверяем: 5 предметов с одинаковым set_id
+    for sid, pieces in set_ids.items():
+        if len(pieces) >= 5:
+            # Берём chest для set_bonus
+            chest = next((p for p in pieces if p.get("slot") == "chest"), None)
+            if chest:
+                hidden = chest.get("hidden", {})
+                bonus = hidden.get("set_bonus", {})
+                if bonus:
+                    return {"set_id": sid, "bonus": bonus}
+    return None
 
 
 def _make_party(state: GameState, registry) -> list:
     p = state.player
+    stats = dict(p["stats"])
+    set_info = _check_set_bonus(state, registry)
+    set_name = None
+    if set_info:
+        bonus = set_info["bonus"]
+        set_name = bonus.get("name", "")
+        stats["STR"] = stats.get("STR", 0) + bonus.get("str_bonus", 0)
+        stats["AGI"] = stats.get("AGI", 0) + bonus.get("agi_bonus", 0)
+        stats["CON"] = stats.get("CON", 0) + bonus.get("con_bonus", 0)
     return [{
         "id": int(p.get("id", 1)), "name": p["name"], "hp": p["hp"], "hp_max": p["hp_max"],
-        "mp": p["mp"], "mp_max": p["mp_max"], "stats": dict(p["stats"]),
+        "mp": p["mp"], "mp_max": p["mp_max"], "stats": stats,
         "armor": _player_armor(state, registry),
         "weapon": _player_weapon(state, registry),
         "spells": list(p.get("spells", [])),
-        # базовые теги бойца (has_blood/grounded) — из new_game.json (инвариант №7);
-        # значение в коде — только страховка для старых сейвов без поля tags
         "tags": list(p.get("tags") or ["has_blood", "grounded"]),
+        "set_name": set_name,
     }]
 
 
@@ -377,7 +414,9 @@ def cmd_help() -> None:
 def cmd_status(state: GameState, registry) -> None:
     equip = _equipment_names(state, registry)
     known = [registry.by_id[s]["name"] for s in state.player.get("spells", []) if s in registry.by_id]
-    ui.show_status(state.player, equip, known, state.data.get("time"))
+    set_info = _check_set_bonus(state, registry)
+    set_name = set_info["bonus"].get("name", "") if set_info else None
+    ui.show_status(state.player, equip, known, state.data.get("time"), set_name)
 
 
 def cmd_look(state: GameState, registry, rng: random.Random) -> None:
