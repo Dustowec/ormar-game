@@ -204,7 +204,14 @@ def combat_loop(state: GameState, registry, enemy_tpls: list, rng: random.Random
 
     while True:
         try:
-            ui.show_combatants(party, enemies)
+            wits = state.player["stats"].get("WITS", 0)
+            threat_lines = []
+            for e in enemies:
+                if e["hp"] > 0:
+                    threat_lines.append(perception.estimate_enemy_threat(e, wits, rules))
+                else:
+                    threat_lines.append(None)
+            ui.show_combatants(party, enemies, enemy_threats=threat_lines)
             raw = ui.ask("атака <id> | защита | каст <id> [цель] | бежать > ")
         except (EOFError, KeyboardInterrupt):
             print("\nВыход.")
@@ -321,7 +328,7 @@ def _after_combat(state: GameState, registry, outcome: dict):
 def cmd_help() -> None:
     print("Команды:")
     print("  статус | осмотреться | карта | идти <id> | искать | сумка")
-    print("  бой <enemy_id> | заклинания | ждать")
+    print("  бой <enemy_id> | заклинания | ждать | изучить <id>")
     print("  говорить <npc_id> | торг | рецепты | варить <recipe_id> | использовать <item_id>")
     print("  сохранить | загрузить | помощь | выход")
 
@@ -660,6 +667,36 @@ def cmd_wait(state: GameState, registry) -> None:
     return None
 
 
+def cmd_inspect(state: GameState, registry, item_id: int) -> None:
+    """Осмотр сущности: предмет из сумки, враг, или локация по ID."""
+    rules = _rules(state)
+    wits = state.player["stats"].get("WITS", 0)
+
+    # Сначала ищем в инвентаре
+    inv = state.player.get("inventory", {})
+    if str(item_id) in inv:
+        entity = registry.by_id.get(item_id)
+        if entity:
+            res = perception.inspect_entity(entity, wits, rules, rng.randint(0, 2**31 - 1))
+            print(f"\n=== {entity['name']} ===")
+            print(entity.get("visible", ""))
+            if res["revealed"]:
+                print(f"  (Смекалка подсказывает: {res['hint']})")
+            return
+
+    # Ищем среди врагов (по ID)
+    enemy = registry.by_id.get(item_id)
+    if enemy and "hp" in enemy and "damage" in enemy:
+        res = perception.inspect_entity(enemy, wits, rules, rng.randint(0, 2**31 - 1))
+        print(f"\n=== {enemy['name']} ===")
+        print(enemy.get("visible", ""))
+        if res["revealed"]:
+            print(f"  (Смекалка подсказывает: {res['hint']})")
+        return
+
+    print("Неизвестная сущность.")
+
+
 # ---------------- точка входа ----------------
 
 def main() -> None:
@@ -713,6 +750,8 @@ def main() -> None:
             cmd_spells_list(state, registry)
         elif cmd == "ждать":
             cmd_wait(state, registry)
+        elif cmd == "изучить" and args and args[0].isdigit():
+            cmd_inspect(state, registry, int(args[0]))
         elif cmd == "рецепты":
             cmd_recipes(state, registry)
         elif cmd == "искать":

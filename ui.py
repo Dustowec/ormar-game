@@ -121,13 +121,18 @@ def show_spells(spells: list[tuple[int, str, str, str]]) -> None:
         print(f"      {visible}")
 
 
-def show_combatants(party: list, enemies: list) -> None:
+def show_combatants(party: list, enemies: list, enemy_threats: list[str] | None = None) -> None:
     party_line = ", ".join(
         f"{p['name']}: {p['hp']}/{p['hp_max']} HP, {p['mp']}/{p['mp_max']} MP"
         for p in party if p["hp"] > 0
     ) or "отряд повержен"
-    enemies_line = ", ".join(
-        f"{e['name']}: {e['hp']}/{e['hp_max']} HP"
-        for e in enemies if e["hp"] > 0
-    ) or "враги повержены"
+    
+    if enemy_threats is not None:
+        alive_threats = [t for t in enemy_threats if t is not None]
+        enemies_line = ", ".join(alive_threats) or "враги повержены"
+    else:
+        enemies_line = ", ".join(
+            f"{e['name']}: {e['hp']}/{e['hp_max']} HP"
+            for e in enemies if e["hp"] > 0
+        ) or "враги повержены"
     print(f"\nОтряд: {party_line}\nВраги: {enemies_line}")
