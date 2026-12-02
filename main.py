@@ -442,14 +442,25 @@ def cmd_search(state: GameState, registry, rng: random.Random) -> None:
     bonus = state.player["stats"].get("WITS", 0) * rules.get("herb_wits_bonus", 0.0)
     if state.data.setdefault("flags", {}).get("kayla_hired"):
         bonus += rules.get("kayla_herb_bonus", 0.0)
+    # Фаза дня для проверки условий сбора
+    phase = state.data.get("time", {}).get("phase", "day")
     inv = state.player.setdefault("inventory", {})
     found = []
     for herb in herbs:
+        herb_id = herb["id"]
+        herb_data = registry.get(herb_id)
+        # Проверка фазы: если у травы есть hidden.phase, сбор возможен только в нужную фазу
+        if herb_data:
+            herb_hidden = herb_data.get("hidden", {})
+            required_phase = herb_hidden.get("phase")
+            if required_phase and required_phase != phase:
+                print(f"  ({herb_data['name']} можно собрать только при фазе «{required_phase}». Сейчас — «{phase}».)")
+                continue
         chance = min(1.0, float(herb.get("chance", 0.0)) + bonus)
         if dice.check(chance, rng):
-            key = str(herb["id"])
+            key = str(herb_id)
             inv[key] = inv.get(key, 0) + 1
-            found.append(registry.get(herb["id"])["name"])
+            found.append(registry.get(herb_id)["name"])
     if found:
         print("Найдено:", ", ".join(found))
     else:
