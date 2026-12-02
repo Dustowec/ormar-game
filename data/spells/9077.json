@@ -1,0 +1,12 @@
+{
+  "id": 9077,
+  "name": "Призыв скелета",
+  "school": "necromancy",
+  "tier": 1,
+  "cost": {"hp": 3, "mp": 5},
+  "damage": 0,
+  "target_type": "single",
+  "restrictions": [],
+  "visible": "Из земли вырастают кости, собираясь в скелета-воина. Верный и безмолвный слуга.",
+  "hidden": {}
+}

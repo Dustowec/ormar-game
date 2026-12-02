@@ -1,0 +1,12 @@
+{
+  "id": 9073,
+  "name": "Костяной дождь",
+  "school": "necromancy",
+  "tier": 4,
+  "cost": {"hp": 12, "mp": 15},
+  "damage": 22,
+  "target_type": "all_enemies",
+  "restrictions": [],
+  "visible": "С неба сыплются кости — чужие, когда-то живые. Каждая бьёт с тяжестью смерти.",
+  "hidden": {}
+}

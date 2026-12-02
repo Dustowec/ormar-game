@@ -1,0 +1,12 @@
+{
+  "id": 9012,
+  "name": "Ледяная стрела",
+  "school": "water",
+  "tier": 1,
+  "cost": {"mp": 4},
+  "damage": 10,
+  "target_type": "single",
+  "restrictions": [],
+  "visible": "Тонкий ледяной осколок, летящий со свистом. На коже остаётся синяк от холода.",
+  "hidden": {}
+}

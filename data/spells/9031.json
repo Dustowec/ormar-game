@@ -1,0 +1,12 @@
+{
+  "id": 9031,
+  "name": "Шквал",
+  "school": "air",
+  "tier": 3,
+  "cost": {"mp": 16},
+  "damage": 20,
+  "target_type": "all_enemies",
+  "restrictions": [],
+  "visible": "Вихрь ветра сметает всё на своём пути. Листья, пыль, люди — без разницы.",
+  "hidden": {}
+}

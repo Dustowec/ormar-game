@@ -1,0 +1,12 @@
+{
+  "id": 9042,
+  "name": "Грозовой разряд",
+  "school": "lightning",
+  "tier": 3,
+  "cost": {"mp": 14},
+  "damage": 22,
+  "target_type": "single",
+  "restrictions": [],
+  "visible": "Тяжёлый удар из грозового облака. Земля под ногами дымится.",
+  "hidden": {}
+}

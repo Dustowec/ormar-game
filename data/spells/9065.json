@@ -1,0 +1,13 @@
+{
+  "id": 9065,
+  "name": "Кровяной шип",
+  "school": "blood",
+  "tier": 1,
+  "cost": {"hp": 3},
+  "damage": 12,
+  "self_heal": 4,
+  "target_type": "single",
+  "restrictions": ["target:has_blood"],
+  "visible": "Острый шип из застывшей крови пронзает цель. Кровь питает кровь.",
+  "hidden": {}
+}

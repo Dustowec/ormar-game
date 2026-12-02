@@ -1,0 +1,12 @@
+{
+  "id": 9039,
+  "name": "Облако",
+  "school": "air",
+  "tier": 4,
+  "cost": {"mp": 18},
+  "damage": 0,
+  "target_type": "single",
+  "restrictions": [],
+  "visible": "Густое облако пара скрывает всё вокруг. Никто не видит — ни свой, ни чужой.",
+  "hidden": {}
+}

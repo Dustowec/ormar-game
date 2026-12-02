@@ -1,0 +1,12 @@
+{
+  "id": 9057,
+  "name": "Святой огонь",
+  "school": "light",
+  "tier": 4,
+  "cost": {"mp": 20},
+  "damage": 30,
+  "target_type": "single",
+  "restrictions": ["!night"],
+  "visible": "Огонь, горящий чистым светом. Не жжёт плоть — выжигает нечисть изнутри.",
+  "hidden": {}
+}

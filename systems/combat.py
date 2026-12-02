@@ -15,10 +15,22 @@ from . import dice
 
 
 def resolve_attack(attacker: dict, defender: dict, weapon: dict, context: dict) -> dict:
-    """Одна атака: шанс попадания по AGI, урон из weapon['damage'] минус броня."""
+    """Одна атака: шанс попадания по AGI, урон из weapon['damage'] минус броня.
+    
+    Если защитник имеет тег "immune_physical", а оружие не имеет "magical" или "blessed" —
+    урон 0 (атака проходит сквозь плоть).
+    """
     rules = context.get("rules", {})
     rng = context.get("rng")
     log: list[str] = []
+
+    # Проверка неуязвимости к физическому урону
+    defender_tags = set(defender.get("tags", []))
+    attacker_tags = set(attacker.get("tags", []))
+    weapon_tags = set(weapon.get("tags", []))
+    if "immune_physical" in defender_tags and "magical" not in weapon_tags and "blessed" not in weapon_tags:
+        log.append(f"{attacker['name']} бьёт {defender['name']}, но клинок проходит сквозь призрачную плоть без вреда!")
+        return {"hit": True, "damage": 0, "log": log, "hp_left": defender["hp"]}
 
     hit_chance = rules.get("hit_base", 0.65) + (attacker["stats"]["AGI"] - defender["stats"]["AGI"]) * rules.get("hit_agi", 0.03)
     hit_chance = max(rules.get("hit_min", 0.05), min(rules.get("hit_max", 0.95), hit_chance))

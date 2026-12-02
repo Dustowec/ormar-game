@@ -1,0 +1,12 @@
+{
+  "id": 9028,
+  "name": "Пылевая завеса",
+  "school": "earth",
+  "tier": 2,
+  "cost": {"mp": 8},
+  "damage": 0,
+  "target_type": "single",
+  "restrictions": [],
+  "visible": "Облако густой пыли закрывает обзор. Никто не видит — ни свой, ни чужой.",
+  "hidden": {}
+}

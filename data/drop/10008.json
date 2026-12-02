@@ -1,0 +1,8 @@
+{
+  "id": 10008,
+  "entries": [
+    {"item_id": 11009, "chance": 1.0, "min": 1, "max": 2},
+    {"item_id": 11015, "chance": 0.9, "min": 1, "max": 3},
+    {"item_id": 11014, "chance": 0.7, "min": 1, "max": 1}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": 9079,
+  "name": "Взрыв нежити",
+  "school": "necromancy",
+  "tier": 4,
+  "cost": {"hp": 10, "mp": 14},
+  "damage": 28,
+  "target_type": "all_enemies",
+  "restrictions": [],
+  "visible": "Мёртвые взрываются тёмной энергией. Волна смерти охватывает всё вокруг.",
+  "hidden": {}
+}

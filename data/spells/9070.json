@@ -1,0 +1,12 @@
+{
+  "id": 9070,
+  "name": "Поднятие мёртвых",
+  "school": "necromancy",
+  "tier": 3,
+  "cost": {"hp": 8, "mp": 10},
+  "damage": 0,
+  "target_type": "single",
+  "restrictions": [],
+  "visible": "Мёртвые вскакивают из могил, глаза пылают тёмным огнём. Армия нежити стоит перед вами.",
+  "hidden": {}
+}

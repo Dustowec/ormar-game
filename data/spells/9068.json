@@ -1,0 +1,13 @@
+{
+  "id": 9068,
+  "name": "Вампиризм",
+  "school": "blood",
+  "tier": 5,
+  "cost": {"hp": 12},
+  "damage": 40,
+  "self_heal": 25,
+  "target_type": "single",
+  "restrictions": ["target:has_blood"],
+  "visible": "Вы пьёте жизнь врага жадно и безостановочно. Его слабеет — вы крепнете.",
+  "hidden": {}
+}

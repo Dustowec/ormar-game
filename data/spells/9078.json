@@ -1,0 +1,12 @@
+{
+  "id": 9078,
+  "name": "Тёмный щит",
+  "school": "necromancy",
+  "tier": 3,
+  "cost": {"hp": 6, "mp": 10},
+  "damage": 0,
+  "target_type": "single",
+  "restrictions": [],
+  "visible": "Щит из тёмной энергии. Отклоняет атаки и поглощает магию.",
+  "hidden": {}
+}

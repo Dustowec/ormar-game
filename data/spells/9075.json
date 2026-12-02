@@ -1,0 +1,12 @@
+{
+  "id": 9075,
+  "name": "Проклятие",
+  "school": "necromancy",
+  "tier": 2,
+  "cost": {"hp": 4, "mp": 6},
+  "damage": 10,
+  "target_type": "single",
+  "restrictions": [],
+  "visible": "Слова проклятия висят в воздухе, как тяжёлый туман. Каждое слово — удар по душе.",
+  "hidden": {}
+}

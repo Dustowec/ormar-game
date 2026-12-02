@@ -1,0 +1,13 @@
+{
+  "id": 9062,
+  "name": "Кровотечение",
+  "school": "blood",
+  "tier": 3,
+  "cost": {"hp": 6},
+  "damage": 20,
+  "self_heal": 8,
+  "target_type": "single",
+  "restrictions": ["target:has_blood"],
+  "visible": "Рана открывается с новой силой. Кровь течёт ручьём, а вы пьёте её силой магии.",
+  "hidden": {}
+}

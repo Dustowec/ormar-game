@@ -1,0 +1,12 @@
+{
+  "id": 9036,
+  "name": "Торнадо",
+  "school": "air",
+  "tier": 5,
+  "cost": {"mp": 30},
+  "damage": 45,
+  "target_type": "all_enemies",
+  "restrictions": [],
+  "visible": "Мощный вихрь поднимает всё на своём пути. Камни, земля, враги — всё летит в небо.",
+  "hidden": {}
+}

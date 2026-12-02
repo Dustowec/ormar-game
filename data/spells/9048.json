@@ -1,0 +1,12 @@
+{
+  "id": 9048,
+  "name": "Молот Тора",
+  "school": "lightning",
+  "tier": 4,
+  "cost": {"mp": 24},
+  "damage": 35,
+  "target_type": "single",
+  "restrictions": [],
+  "visible": "Огромный молот из чистого электричества обрушивается на врага. Звук — как раскат грома.",
+  "hidden": {}
+}

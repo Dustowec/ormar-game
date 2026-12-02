@@ -1,0 +1,12 @@
+{
+  "id": 9051,
+  "name": "Божественный свет",
+  "school": "light",
+  "tier": 3,
+  "cost": {"mp": 12},
+  "damage": 22,
+  "target_type": "single",
+  "restrictions": ["!night"],
+  "visible": "Луч света, сходящий с небес. Неотвратимый и справедливый.",
+  "hidden": {}
+}

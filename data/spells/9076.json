@@ -1,0 +1,12 @@
+{
+  "id": 9076,
+  "name": "Мёртвая волна",
+  "school": "necromancy",
+  "tier": 5,
+  "cost": {"hp": 15, "mp": 20},
+  "damage": 35,
+  "target_type": "all_enemies",
+  "restrictions": [],
+  "visible": "Волна смерти проходит через поле боя. Мёртвые встают — живые падают.",
+  "hidden": {}
+}

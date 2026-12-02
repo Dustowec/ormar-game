@@ -1,0 +1,13 @@
+{
+  "id": 9060,
+  "name": "Кровяной бич",
+  "school": "blood",
+  "tier": 2,
+  "cost": {"hp": 5},
+  "damage": 18,
+  "self_heal": 6,
+  "target_type": "single",
+  "restrictions": ["target:has_blood"],
+  "visible": "Кровь врага закипает в жилах, а ваша жизнь наполняется чужой силой.",
+  "hidden": {}
+}

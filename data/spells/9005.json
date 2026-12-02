@@ -1,0 +1,13 @@
+{
+  "id": 9005,
+  "name": "Огненный щит",
+  "school": "fire",
+  "tier": 2,
+  "cost": {"mp": 10},
+  "damage": 0,
+  "heal": 0,
+  "target_type": "single",
+  "restrictions": ["!damp"],
+  "visible": "Языки пламени обвивают руку — следующий удар будет горячим, как расплавленное железо.",
+  "hidden": {}
+}

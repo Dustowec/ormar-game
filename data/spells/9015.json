@@ -1,0 +1,12 @@
+{
+  "id": 9015,
+  "name": "Заморозка",
+  "school": "water",
+  "tier": 3,
+  "cost": {"mp": 14},
+  "damage": 20,
+  "target_type": "single",
+  "restrictions": [],
+  "visible": "Волна ледяного холода обрушивается на цель. Кости трещат, суставы застывают.",
+  "hidden": {}
+}

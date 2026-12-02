@@ -1,0 +1,13 @@
+{
+  "id": 9074,
+  "name": "Тёмный ритуал",
+  "school": "necromancy",
+  "tier": 3,
+  "cost": {"hp": 6, "mp": 8},
+  "damage": 0,
+  "heal": 20,
+  "target_type": "single",
+  "restrictions": [],
+  "visible": "Тёмный ритуал восстанавливает силы. Цена — чужая жизнь, но платите вы своей.",
+  "hidden": {}
+}

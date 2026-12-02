@@ -1,0 +1,12 @@
+{
+  "id": 9017,
+  "name": "Ледяной шип",
+  "school": "water",
+  "tier": 2,
+  "cost": {"mp": 6},
+  "damage": 14,
+  "target_type": "single",
+  "restrictions": [],
+  "visible": "Из земли вырастает острый ледяной шип и пронзает цель снизу.",
+  "hidden": {}
+}

@@ -1,0 +1,13 @@
+{
+  "id": 9027,
+  "name": "Живая земля",
+  "school": "earth",
+  "tier": 4,
+  "cost": {"mp": 20},
+  "damage": 0,
+  "heal": 25,
+  "target_type": "single",
+  "restrictions": ["!target_airborne"],
+  "visible": "Земля под ладонями тёплая и живая. Раны затягиваются, силы возвращаются.",
+  "hidden": {}
+}

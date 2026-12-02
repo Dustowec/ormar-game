@@ -1,0 +1,12 @@
+{
+  "id": 9022,
+  "name": "Землетрясение",
+  "school": "earth",
+  "tier": 4,
+  "cost": {"mp": 24},
+  "damage": 28,
+  "target_type": "all_enemies",
+  "restrictions": ["!target_airborne"],
+  "visible": "Земля содрогается, трещины расползаются повсюду. Те, кто на земле, падают и получают урон.",
+  "hidden": {}
+}

@@ -1,0 +1,12 @@
+{
+  "id": 9040,
+  "name": "Удар молнии",
+  "school": "lightning",
+  "tier": 1,
+  "cost": {"mp": 5},
+  "damage": 14,
+  "target_type": "single",
+  "restrictions": [],
+  "visible": "Яркая вспышка и удар молнии — быстро, больно, оставляет запах озона.",
+  "hidden": {}
+}

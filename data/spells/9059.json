@@ -1,0 +1,12 @@
+{
+  "id": 9059,
+  "name": "Светлячок",
+  "school": "light",
+  "tier": 1,
+  "cost": {"mp": 2},
+  "damage": 0,
+  "target_type": "single",
+  "restrictions": ["!night"],
+  "visible": "Маленький огонёк света. Освещает путь в темноте, но в бою бесполезен.",
+  "hidden": {}
+}

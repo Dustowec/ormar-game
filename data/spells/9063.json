@@ -1,0 +1,13 @@
+{
+  "id": 9063,
+  "name": "Кровяной взрыв",
+  "school": "blood",
+  "tier": 4,
+  "cost": {"hp": 10},
+  "damage": 25,
+  "self_heal": 10,
+  "target_type": "all_enemies",
+  "restrictions": ["target:has_blood"],
+  "visible": "Кровь всех врагов на поле боя закипает одновременно. Крики — единственная музыка.",
+  "hidden": {}
+}

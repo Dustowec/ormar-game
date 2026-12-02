@@ -1,0 +1,13 @@
+{
+  "id": 9064,
+  "name": "Живая кровь",
+  "school": "blood",
+  "tier": 3,
+  "cost": {"hp": 5},
+  "damage": 0,
+  "heal": 20,
+  "target_type": "single",
+  "restrictions": [],
+  "visible": "Чужая кровь перетекает в ваши вены. Раны затягиваются, силы возвращаются.",
+  "hidden": {}
+}

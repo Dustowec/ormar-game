@@ -137,6 +137,28 @@ def _prepare_cast(state: GameState, registry, caster: dict, enemies: list, spell
         print("Вы не знаете такого заклинания.")
         return None
     spell = registry.get(spell_id)
+    target_type = spell.get("target_type", "single")
+    
+    if target_type == "all_enemies":
+        # Площадное заклинание — бьёт всех живых врагов
+        alive = [e for e in enemies if e["hp"] > 0]
+        if not alive:
+            return None
+        target_ids = [e["id"] for e in alive]
+        ctx = {"environment_tags": _env_tags(state, registry), "phase": state.data["time"].get("phase", "day")}
+        check = spells.can_cast(spell, caster, alive[0], ctx)
+        if not check["ok"]:
+            print("Нельзя колдовать:", check["reason"])
+            return None
+        res = spells.resolve_all_enemies(spell, caster, alive, ctx)
+        effect = {
+            "targets": target_ids, "damage": res["damage"], "heal": res["heal"],
+            "self_heal": res.get("self_heal", 0),
+            "cost_hp": res["cost_hp"], "cost_mp": res["cost_mp"], "log": res["log"],
+        }
+        return {"action": {"type": "cast", "target": target_ids[0] if len(target_ids) == 1 else "all"}, "effect": effect}
+    
+    # Одиночная цель
     if rest and rest[0].isdigit():
         target_id = int(rest[0])
     else:
@@ -311,10 +333,28 @@ def _after_combat(state: GameState, registry, outcome: dict):
     """Применяет трофеи после победы; при поражении проводит game over. Возвращает новое состояние или None."""
     if outcome["result"] == "victory":
         inv = state.player.setdefault("inventory", {})
+        empty_bottle_id = str(_rules(state).get("empty_bottle_id", 3001))
         for item_id, count in outcome["loot"]:
-            key = str(item_id)
-            inv[key] = inv.get(key, 0) + count
-            print(f"  + трофей: {registry.get(item_id)['name']} x{count}")
+            item = registry.get(item_id)
+            item_name = item["name"] if item else f"unknown#{item_id}"
+            is_liquid = item.get("is_liquid", False) if item else False
+            if is_liquid:
+                have_bottles = inv.get(empty_bottle_id, 0)
+                used = min(count, have_bottles)
+                lost = count - used
+                if used > 0:
+                    inv[empty_bottle_id] -= used
+                    if inv[empty_bottle_id] == 0:
+                        del inv[empty_bottle_id]
+                    key = str(item_id)
+                    inv[key] = inv.get(key, 0) + used
+                    print(f"  + трофей: {item_name} x{used} (в {used} склянок)")
+                if lost > 0:
+                    print(f"  ({item_name} ушла в песок — не хватило пустых склянок! x{lost})")
+            else:
+                key = str(item_id)
+                inv[key] = inv.get(key, 0) + count
+                print(f"  + трофей: {item_name} x{count}")
         if outcome["xp"]:
             print(f"  + опыт: {outcome['xp']}")
         return None

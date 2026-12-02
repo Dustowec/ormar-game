@@ -1,0 +1,12 @@
+{
+  "id": 9044,
+  "name": "Гроза",
+  "school": "lightning",
+  "tier": 5,
+  "cost": {"mp": 32},
+  "damage": 40,
+  "target_type": "all_enemies",
+  "restrictions": [],
+  "visible": "Небо темнеет, и молнии бьют повсюду. Каждый удар — смертелен.",
+  "hidden": {}
+}

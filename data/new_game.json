@@ -16,7 +16,9 @@
     "hp_max": 100,
     "mp": 20,
     "mp_max": 20,
-    "inventory": {},
+    "inventory": {
+      "3001": 3
+    },
     "equipment": {
       "main_hand": 1001,
       "offhand": 2010,
@@ -72,6 +74,7 @@
     "winter_provisions_mult": 2,
     "bank_fee_rate": 0.05,
     "bank_min_fee_copper": 50,
-    "loyalty_leave_threshold": -50
+    "loyalty_leave_threshold": -50,
+    "empty_bottle_id": 3001
   }
 }

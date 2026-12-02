@@ -1,0 +1,12 @@
+{
+  "id": 9041,
+  "name": "Цепная молния",
+  "school": "lightning",
+  "tier": 3,
+  "cost": {"mp": 16},
+  "damage": 18,
+  "target_type": "all_enemies",
+  "restrictions": [],
+  "visible": "Молния прыгает от врага к врагу, оставляя за собой след из ослепительных искр.",
+  "hidden": {}
+}

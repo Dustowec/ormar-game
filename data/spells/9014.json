@@ -1,0 +1,12 @@
+{
+  "id": 9014,
+  "name": "Ледяная кожа",
+  "school": "water",
+  "tier": 2,
+  "cost": {"mp": 8},
+  "damage": 0,
+  "target_type": "single",
+  "restrictions": [],
+  "visible": "Кожа покрывается тонкой коркой льда — не красивая, но надёжная защита от ударов.",
+  "hidden": {}
+}

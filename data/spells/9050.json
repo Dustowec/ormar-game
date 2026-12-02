@@ -1,0 +1,12 @@
+{
+  "id": 9050,
+  "name": "Священное пламя",
+  "school": "light",
+  "tier": 2,
+  "cost": {"mp": 8},
+  "damage": 16,
+  "target_type": "single",
+  "restrictions": ["!night"],
+  "visible": "Пламя чистого света, не жжущее плоть, но выжигающее тьму из самой души.",
+  "hidden": {}
+}

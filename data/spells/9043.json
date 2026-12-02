@@ -1,0 +1,12 @@
+{
+  "id": 9043,
+  "name": "Электрошок",
+  "school": "lightning",
+  "tier": 2,
+  "cost": {"mp": 8},
+  "damage": 12,
+  "target_type": "single",
+  "restrictions": [],
+  "visible": "Разряд электричества парализует нервы. Мышцы сводит, дыхание сбивается.",
+  "hidden": {}
+}

@@ -1,0 +1,13 @@
+{
+  "id": 9069,
+  "name": "Кровяная буря",
+  "school": "blood",
+  "tier": 3,
+  "cost": {"hp": 7},
+  "damage": 15,
+  "self_heal": 7,
+  "target_type": "single",
+  "restrictions": ["target:has_blood"],
+  "visible": "Вихрь из крови и плоти кружит вокруг цели, выжигая жизнь изнутри.",
+  "hidden": {}
+}

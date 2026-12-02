@@ -1,0 +1,12 @@
+{
+  "id": 9046,
+  "name": "Ослепляющая вспышка",
+  "school": "lightning",
+  "tier": 2,
+  "cost": {"mp": 6},
+  "damage": 8,
+  "target_type": "single",
+  "restrictions": [],
+  "visible": "Яркая вспышка ослепляет на мгновение — враг не видит, что его ждёт следующим ударом.",
+  "hidden": {}
+}

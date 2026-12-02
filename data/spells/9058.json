@@ -1,0 +1,13 @@
+{
+  "id": 9058,
+  "name": "Великое исцеление",
+  "school": "light",
+  "tier": 4,
+  "cost": {"mp": 20},
+  "damage": 0,
+  "heal": 45,
+  "target_type": "single",
+  "restrictions": ["!night"],
+  "visible": "Мощный поток света заполняет раны. Даже переломы срастаются на глазах.",
+  "hidden": {}
+}

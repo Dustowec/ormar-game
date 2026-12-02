@@ -1,0 +1,12 @@
+{
+  "id": 9067,
+  "name": "Кровяное проклятие",
+  "school": "blood",
+  "tier": 4,
+  "cost": {"hp": 8},
+  "damage": 0,
+  "target_type": "single",
+  "restrictions": ["target:has_blood"],
+  "visible": "Проклятие пропитывает кровь врага. Каждая рана заживает медленнее, каждый удар слабее.",
+  "hidden": {}
+}

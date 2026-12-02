@@ -1,0 +1,12 @@
+{
+  "id": 9020,
+  "name": "Каменная кожа",
+  "school": "earth",
+  "tier": 2,
+  "cost": {"mp": 8},
+  "damage": 0,
+  "target_type": "single",
+  "restrictions": ["!target_airborne"],
+  "visible": "Кожа покрывается каменной коркой — тяжёлой, но надёжной. Двигаться труднее, но удары не берут.",
+  "hidden": {}
+}

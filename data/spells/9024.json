@@ -1,0 +1,12 @@
+{
+  "id": 9024,
+  "name": "Окаменение",
+  "school": "earth",
+  "tier": 5,
+  "cost": {"mp": 32},
+  "damage": 0,
+  "target_type": "single",
+  "restrictions": ["!target_airborne"],
+  "visible": "Плоть превращается в камень. Жертва застывает навечно — монумент чужой гордыни.",
+  "hidden": {}
+}

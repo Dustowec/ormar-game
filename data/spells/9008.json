@@ -1,0 +1,12 @@
+{
+  "id": 9008,
+  "name": "Сжечь",
+  "school": "fire",
+  "tier": 1,
+  "cost": {"mp": 3},
+  "damage": 8,
+  "target_type": "single",
+  "restrictions": ["!damp"],
+  "visible": "Маленький огонёк на кончике пальца. Слабый, но достаточно горячий, чтобы поджечь одежду.",
+  "hidden": {}
+}

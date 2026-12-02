@@ -1,0 +1,12 @@
+{
+  "id": 9025,
+  "name": "Каменный дождь",
+  "school": "earth",
+  "tier": 3,
+  "cost": {"mp": 16},
+  "damage": 22,
+  "target_type": "all_enemies",
+  "restrictions": ["!target_airborne"],
+  "visible": "С неба сыплются камни размером с кулак. Каждый удар — как удар молота.",
+  "hidden": {}
+}

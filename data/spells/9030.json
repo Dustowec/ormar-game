@@ -1,0 +1,12 @@
+{
+  "id": 9030,
+  "name": "Ветер",
+  "school": "air",
+  "tier": 1,
+  "cost": {"mp": 4},
+  "damage": 10,
+  "target_type": "single",
+  "restrictions": [],
+  "visible": "Резкий порыв ветра, способный сбить с ног. Не сильный, но неожиданный.",
+  "hidden": {}
+}

@@ -1,0 +1,12 @@
+{
+  "id": 9023,
+  "name": "Щит из породы",
+  "school": "earth",
+  "tier": 3,
+  "cost": {"mp": 12},
+  "damage": 0,
+  "target_type": "single",
+  "restrictions": ["!target_airborne"],
+  "visible": "Массивный каменный щит встаёт перед защитником. Бить в него — тратить силу впустую.",
+  "hidden": {}
+}

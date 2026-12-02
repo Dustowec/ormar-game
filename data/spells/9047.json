@@ -1,0 +1,12 @@
+{
+  "id": 9047,
+  "name": "Статический разряд",
+  "school": "lightning",
+  "tier": 1,
+  "cost": {"mp": 3},
+  "damage": 8,
+  "target_type": "single",
+  "restrictions": [],
+  "visible": "Маленький разряд статического электричества. Не смертельный, но неприятный.",
+  "hidden": {}
+}

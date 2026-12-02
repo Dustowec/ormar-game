@@ -1,0 +1,12 @@
+{
+  "id": 9032,
+  "name": "Воздушный щит",
+  "school": "air",
+  "tier": 2,
+  "cost": {"mp": 8},
+  "damage": 0,
+  "target_type": "single",
+  "restrictions": [],
+  "visible": "Воздушная подушка вокруг тела отклоняет атаки. Не видно, но чувствуется.",
+  "hidden": {}
+}

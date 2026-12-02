@@ -1,0 +1,12 @@
+{
+  "id": 9033,
+  "name": "Порыв",
+  "school": "air",
+  "tier": 2,
+  "cost": {"mp": 6},
+  "damage": 14,
+  "target_type": "single",
+  "restrictions": [],
+  "visible": "Концентрированный поток воздуха бьёт в цель, как невидимый кулак.",
+  "hidden": {}
+}

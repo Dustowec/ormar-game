@@ -11,7 +11,7 @@ SCHEMAS: dict[str, dict[str, Any]] = {
     "food": {"id": int, "name": str, "price_copper": int, "effects": dict, "visible": str, "hidden?": dict},
     "recipe": {"id": int, "name": str, "inputs": dict, "output_id": int, "station": str, "visible": str},
     "npc": {"id": int, "name": str, "role": str, "location_id": int, "dialogues": dict, "trade?": dict, "visible": str},
-    "spell": {"id": int, "name": str, "school": str, "tier": int, "cost": dict, "damage": int, "self_heal?": int, "target_type": str, "restrictions": list, "visible": str, "hidden?": dict},
+    "spell": {"id": int, "name": str, "school": str, "tier": int, "cost": dict, "damage": int, "self_heal?": int, "heal?": int, "target_type": str, "restrictions": list, "visible": str, "hidden?": dict},
     "loot": {"id": int, "name": str, "price_copper": int, "is_liquid?": bool, "visible": str, "hidden?": dict},
     "herb": {"id": int, "name": str, "category": str, "price_copper": int, "visible": str, "hidden": dict},
     "modifier": {"id": int, "name": str, "kind": str, "effects": dict, "visible": str},

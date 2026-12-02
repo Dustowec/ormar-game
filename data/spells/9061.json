@@ -1,0 +1,12 @@
+{
+  "id": 9061,
+  "name": "Кровяной щит",
+  "school": "blood",
+  "tier": 2,
+  "cost": {"hp": 4},
+  "damage": 0,
+  "target_type": "single",
+  "restrictions": ["target:has_blood"],
+  "visible": "Кровь застывает на коже, образуя тёмную броню. Бить — значит кровить.",
+  "hidden": {}
+}

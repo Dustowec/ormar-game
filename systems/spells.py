@@ -62,3 +62,24 @@ def resolve(spell: dict, caster: dict, targets: list, context: dict) -> dict:
         "self_heal": int(spell.get("self_heal", 0)),
         "log": log,
     }
+
+
+def resolve_all_enemies(spell: dict, caster: dict, alive_enemies: list, context: dict) -> dict:
+    """Каст по всем живым врагам (площадное заклинание).
+    
+    targets — список ID всех живых врагов.
+    Возвращает тот же формат, что resolve, но damage/heal по каждому врагу.
+    """
+    cost = spell.get("cost", {})
+    log = [f"{caster['name']} творит «{spell['name']}» по всем врагам!"]
+    num_targets = len(alive_enemies)
+    damage = [int(spell.get("damage", 0)) for _ in range(num_targets)]
+    heal = [int(spell.get("heal", 0)) for _ in range(num_targets)]
+    return {
+        "cost_hp": int(cost.get("hp", 0)),
+        "cost_mp": int(cost.get("mp", 0)),
+        "damage": damage,
+        "heal": heal,
+        "self_heal": int(spell.get("self_heal", 0)),
+        "log": log,
+    }

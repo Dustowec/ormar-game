@@ -1,0 +1,12 @@
+{
+  "id": 9056,
+  "name": "Божественная кара",
+  "school": "light",
+  "tier": 5,
+  "cost": {"mp": 30},
+  "damage": 45,
+  "target_type": "single",
+  "restrictions": ["!night"],
+  "visible": "Рука Бога сжимается в кулак и обрушивается на грешника. Справедливость неумолима.",
+  "hidden": {}
+}

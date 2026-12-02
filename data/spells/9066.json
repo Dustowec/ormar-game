@@ -1,0 +1,13 @@
+{
+  "id": 9066,
+  "name": "Кровяной дождь",
+  "school": "blood",
+  "tier": 5,
+  "cost": {"hp": 15},
+  "damage": 35,
+  "self_heal": 15,
+  "target_type": "all_enemies",
+  "restrictions": ["target:has_blood"],
+  "visible": "С неба льётся густая кровь. Каждый дождь — смертелен, каждая капля — жизнь.",
+  "hidden": {}
+}

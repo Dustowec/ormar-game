@@ -1,0 +1,12 @@
+{
+  "id": 9055,
+  "name": "Чистилие",
+  "school": "light",
+  "tier": 4,
+  "cost": {"mp": 22},
+  "damage": 30,
+  "target_type": "all_enemies",
+  "restrictions": ["!night"],
+  "visible": "Столб чистого света выжигает нечисть дотла. Даже тень не остаётся.",
+  "hidden": {}
+}

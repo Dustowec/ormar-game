@@ -1,0 +1,13 @@
+{
+  "id": 9071,
+  "name": "Пожиратель душ",
+  "school": "necromancy",
+  "tier": 4,
+  "cost": {"hp": 10, "mp": 12},
+  "damage": 25,
+  "self_heal": 12,
+  "target_type": "single",
+  "restrictions": [],
+  "visible": "Душа врага вырывается из тела и поглощается вашей тёмной силой.",
+  "hidden": {}
+}
