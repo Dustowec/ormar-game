@@ -1,0 +1,12 @@
+{
+  "id": 9001,
+  "name": "Стрела огня",
+  "school": "fire",
+  "tier": 1,
+  "cost": {"mp": 5},
+  "damage": 15,
+  "target_type": "single",
+  "restrictions": ["!damp"],
+  "visible": "Сгусток пламени, сорвавшийся с ладони. В сырости и тумане гаснет, не долетев до цели.",
+  "hidden": {}
+}

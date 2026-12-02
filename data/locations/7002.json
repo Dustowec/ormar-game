@@ -2,16 +2,16 @@
   "id": 7002,
   "name": "Лесная поляна",
   "kind": "forest",
-  "environment_tags": [
-    "forest",
-    "clearing"
+  "environment_tags": ["forest", "clearing"],
+  "connections": [7001, 7003, 7201],
+  "encounters": [
+    {"enemy_id": 5002, "chance": 0.15}
   ],
-  "connections": [
-    7001
-  ],
-  "visible": "Солнечная поляна посреди густого леса. Трава высокая, пахнет хвоей и цветами.",
+  "visible": "Солнечная поляна посреди густого леса. Трава высокая, пахнет хвоей и цветами. На краю — тропа, натоптанная то ли зверями, то ли грузчиками со складов.",
   "hidden": {
-    "ambient_light": 0.9,
-    "noise_level": 2
+    "stations": [],
+    "herbs": [
+      {"id": 12001, "chance": 0.45}
+    ]
   }
 }

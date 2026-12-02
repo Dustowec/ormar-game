@@ -1,0 +1,12 @@
+{
+  "id": 9011,
+  "name": "Каменная пуля",
+  "school": "earth",
+  "tier": 1,
+  "cost": {"mp": 5},
+  "damage": 12,
+  "target_type": "single",
+  "restrictions": ["!target_airborne"],
+  "visible": "Осколок породы, летящий в лицо. Так бьют пугливые твари оврагов, которым нечего терять.",
+  "hidden": {}
+}

@@ -1,11 +1,99 @@
-"""Консольный ввод/вывод. Никакой игровой логики."""
-from __future__ import annotations
+"""Консольный ввод/вывод. Никакой игровой логики: только печать и ввод.
 
-def say(msg: str) -> None: print(msg)
-def show_location(loc_visible: str, name: str, exits: list[int]) -> None:
+Инвариант №6 ТЗ: ui читает только поле visible и «безопасные» поля
+(name, price, hp, mp и текущее состояние игрока).
+"""
+
+
+def say(msg: str) -> None:
+    print(msg)
+
+
+def ask(prompt: str = "> ") -> str:
+    return input(prompt).strip()
+
+
+def money(copper: int) -> str:
+    gold, silver = copper // 100, (copper % 100) // 10
+    rest = copper % 10
+    parts = []
+    if gold:
+        parts.append(f"{gold} з.")
+    if silver:
+        parts.append(f"{silver} с.")
+    parts.append(f"{rest} м.")
+    return " ".join(parts)
+
+
+def show_status(player: dict, equipment_names: list | None = None, spell_names: list | None = None) -> None:
+    print(f"\n{player['name']} | уровень {player.get('level', 1)} | опыт: {player.get('xp', 0)}")
+    print(f"HP {player['hp']}/{player['hp_max']} | MP {player['mp']}/{player['mp_max']} | кошель: {money(player.get('gold_copper', 0))}")
+    print(f"Провизия: {player.get('provisions', 0)}")
+    if equipment_names is not None:
+        print("Снаряжение:", ", ".join(equipment_names) if equipment_names else "—")
+    if spell_names is not None:
+        print("Заклинания:", ", ".join(spell_names) if spell_names else "—")
+
+
+def show_location(name: str, visible: str, exits: list[int], npcs_here: list[tuple[int, str]]) -> None:
     print(f"\n=== {name} ===")
-    print(loc_visible)
-    if exits: print("Выходы:", ", ".join(str(e) for e in exits))
-def ask(prompt: str = "> ") -> str: return input(prompt).strip()
-def show_status(player: dict) -> None:
-    print(f"\n{player['name']} | HP {player['hp']}/{player['hp_max']} | MP {player['mp']}/{player['mp_max']} | медь: {player['gold_copper']}")
+    print(visible)
+    if npcs_here:
+        print("Здесь:", ", ".join(f"{n} (говорить {i})" for i, n in npcs_here))
+    if exits:
+        print("Выходы (идти <id>):", ", ".join(str(e) for e in exits))
+
+
+def show_map(world_map: dict) -> None:
+    print("\n=== Карта мира ===")
+    nodes, edges = world_map.get("nodes", {}), world_map.get("edges", [])
+    if not edges:
+        print("  (карта пуста)")
+    for edge in edges:
+        n1 = nodes[edge["from"]]["name"]
+        n2 = nodes[edge["to"]]["name"]
+        print(f"  {n1} <-> {n2} ({edge['km']:.1f} км)")
+
+
+def show_inventory(items: list[tuple[int, str, int]]) -> None:
+    if not items:
+        print("\nСумка пуста.")
+        return
+    print("\n=== Сумка ===")
+    for item_id, name, count in items:
+        print(f"  [{item_id}] {name} x{count}")
+
+
+def show_shop(npc_name: str, stock: list[tuple[int, str, int]]) -> None:
+    print(f"=== Прилавок: {npc_name} ===")
+    for item_id, name, price in stock:
+        print(f"  [{item_id}] {name} — {money(price)}")
+
+
+def show_recipes(recipes: list[tuple[int, str, str, str]]) -> None:
+    print("\n=== Рецепты ===")
+    for recipe_id, name, station, inputs in recipes:
+        print(f"  [{recipe_id}] {name} (станция: {station})")
+        print(f"      компоненты: {inputs}")
+
+
+def show_spells(spells: list[tuple[int, str, str, str]]) -> None:
+    if not spells:
+        print("\nЗаклинаний нет.")
+        return
+    print("\n=== Заклинания ===")
+    for spell_id, name, cost, visible in spells:
+        print(f"  [{spell_id}] {name} — {cost}")
+        print(f"      {visible}")
+
+
+def show_combatants(party: list, enemies: list) -> None:
+    party_line = ", ".join(
+        f"{p['name']}: {p['hp']}/{p['hp_max']} HP, {p['mp']}/{p['mp_max']} MP"
+        for p in party if p["hp"] > 0
+    ) or "отряд повержен"
+    enemies_line = ", ".join(
+        f"{e['name']}: {e['hp']}/{e['hp_max']} HP"
+        for e in enemies if e["hp"] > 0
+    ) or "враги повержены"
+    print(f"\nОтряд: {party_line}\nВраги: {enemies_line}")
